@@ -175,3 +175,13 @@
     display: none;
   }
 }
+
+/*sections - type: series and page*/
+.sidebar__link--series {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+}
+
+.sidebar__nav-divider {
+  height: 28px;
+}

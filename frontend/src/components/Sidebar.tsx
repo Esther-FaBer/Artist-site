@@ -2,10 +2,19 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import "./Sidebar.css";
 
-const NAV_LINKS = [
+const SERIES_LINKS = [
+  { to: "/heroines", label: "HEROINES TREE" },
+  { to: "/superstitions", label: "SUPERSTITIONS" },
+  { to: "/mynotauresses", label: "MYNOTAURESSES" },
+  { to: "/pytis", label: "PYTIS HARD CHOICE" },
+  { to: "/rosa", label: "ROSA MYSTICA" },
+  { to: "/tricksters", label: "TRICKSTERS TREE" },
+  { to: "/shadow", label: "SHADOW TREE" },
+  { to: "/studies", label: "STUDIES" },
+];
+
+const PAGE_LINKS = [
   { to: "/about", label: "About" },
-  { to: "/etchings", label: "Etchings" },
-  { to: "/studies", label: "Studies" },
   { to: "/news", label: "News" },
   { to: "/contact", label: "Contact" },
 ];
@@ -40,7 +49,25 @@ export default function Sidebar() {
       </button>
 
       <nav className="sidebar__nav" aria-label="Main navigation">
-        {NAV_LINKS.map(({ to, label }) => (
+        {/* Series */}
+        {SERIES_LINKS.map(({ to, label }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `sidebar__link sidebar__link--series${isActive ? " sidebar__link--active" : ""}`
+            }
+            onClick={closeMenu}
+          >
+            {label}
+          </NavLink>
+        ))}
+
+        {/* Spacer */}
+        <div className="sidebar__nav-divider" />
+
+        {/* Pages */}
+        {PAGE_LINKS.map(({ to, label }) => (
           <NavLink
             key={to}
             to={to}
@@ -90,7 +117,7 @@ export default function Sidebar() {
             </svg>
           </a>
           <a
-            href="mailto: maitecasconstudio@gmail.com"
+            href="mailto:maitecasconstudio@gmail.com"
             aria-label="Send email"
             className="sidebar__social-link"
           >
