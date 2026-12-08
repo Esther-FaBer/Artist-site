@@ -93,8 +93,8 @@ async function seed() {
 
 
       ('Tricksters Tree', 'tricksters-tree-0', 2021,
-      '',
-      '',
+      'https://res.cloudinary.com/h2hospdg/image/upload/v1796772828/Trickster_Tree_0.png',
+      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796772828/Trickster_Tree_0.png',
       'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
       'Available as individual prints or whole serie in a set',
       $1, $2),
@@ -297,6 +297,25 @@ async function seed() {
       'Image size: 50 x 40 cm',
       'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
       'Available as individual prints or whole serie in a set',
+      $1, $2),
+
+      ('Rosemary Branches', 'rosemary-branches', 2023,
+      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506644/Rosemary_Branches_Maite_Cascon.jpg',
+      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506644/Rosemary_Branches_Maite_Cascon.jpg',
+      'Image size: 74.5 x 53.5 cm',
+      'Etching & Aquatint. No bleed. Edition of 10.',
+      $1, $2),
+      ('Coleus Insomnia', 'coleus-insomnia', 2023,
+      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506626/Coleus_Insomnia_Maite_Cascon.jpg'
+      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506626/Coleus_Insomnia_Maite_Cascon.jpg',
+      'Image size: 74.5 x 53.5 cm',
+      'Etching & Aquatint. No bleed. Edition of 10.',
+      $1, $2),
+      ('Sunken Shamrock', 'sunken-shamrock', 2024,
+      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506640/Maite_Cascon_Sunken_Shamrock_Etching_Aquatint_74.5_x_53.5_cm.jpg'
+      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506640/Maite_Cascon_Sunken_Shamrock_Etching_Aquatint_74.5_x_53.5_cm.jpg',
+      'Image size: 74.5 x 53.5 cm',
+      'Etching & Aquatint. No bleed. Edition of 10.',
       $1, $2),
 
 
