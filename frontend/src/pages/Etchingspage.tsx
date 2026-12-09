@@ -29,17 +29,22 @@ export default function EtchingsPage() {
           aria-label={artwork.title}
         >
           <div className="etchings-section__image-wrap">
-            <img
-              src={
-                artwork.image_url ??
-                `https://picsum.photos/seed/${artwork.id}/800/1000`
-              }
-              alt={artwork.title}
-              className="etchings-section__img"
-              loading={index === 0 ? "eager" : "lazy"}
-              onContextMenu={(e) => e.preventDefault()}
-              draggable={false}
-            />
+            {artwork.image_url ? (
+              <img
+                src={artwork.image_url}
+                alt={artwork.title}
+                className="etchings-section__img"
+                loading={index === 0 ? "eager" : "lazy"}
+                onContextMenu={(e) => e.preventDefault()}
+                draggable={false}
+              />
+            ) : (
+              <div
+                className="etchings-section__skeleton"
+                role="img"
+                aria-label={`${artwork.title} (image coming soon)`}
+              />
+            )}
           </div>
 
           <figcaption className="etchings-section__caption">
