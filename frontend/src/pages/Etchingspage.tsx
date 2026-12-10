@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { fetchArtworks } from "../api";
 import type { Artwork, PaginatedResponse } from "../types";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "./EtchingsPage.css";
 
 export default function EtchingsPage() {
+  useDocumentTitle("Etchings");
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);

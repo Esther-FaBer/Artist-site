@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { fetchPosts } from "../api";
 import type { Post } from "../types";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "./NewsPage.css";
 
 export default function NewsPage() {
+  useDocumentTitle("About");
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);

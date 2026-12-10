@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { submitEnquiry } from "../api";
 import type { ContactFormData } from "../types";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "./ContactPage.css";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
@@ -20,6 +21,7 @@ const EMPTY_FORM: ContactFormData = {
 };
 
 export default function ContactPage() {
+  useDocumentTitle("About");
   const [form, setForm] = useState<ContactFormData>(EMPTY_FORM);
   const [status, setStatus] = useState<FormStatus>("idle");
 

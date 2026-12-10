@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { fetchBio } from "../api";
 import type { BioSection } from "../types";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "./AboutPage.css";
 
 const ARTIST_PORTRAIT =
   "https://res.cloudinary.com/h2hospdg/image/upload/v1794950860/Maite.png";
 
 export default function AboutPage() {
+  useDocumentTitle("About");
   const [sections, setSections] = useState<BioSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
