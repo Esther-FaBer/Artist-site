@@ -83,9 +83,6 @@ export default function Sidebar() {
 
       {/* Sidebar footer — copyright + social media */}
       <footer className="sidebar__footer">
-        <p className="sidebar__copyright">
-          © {new Date().getFullYear()} Maite Cascón
-        </p>
         <div className="sidebar__social">
           <a
             href="https://www.instagram.com/maite_cascon"

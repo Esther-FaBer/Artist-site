@@ -8,6 +8,7 @@ import PostPage from "./pages/PostPage";
 import ContactPage from "./pages/ContactPage";
 import { SERIES } from "./data/series";
 import SeriesPage from "./pages/SeriesPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
   return (
@@ -31,11 +32,10 @@ export default function App() {
             <Route path="/news" element={<NewsPage />} />
             <Route path="/news/:slug" element={<PostPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
           <footer className="site-footer">
-            <p>
-              All rights reserved ® {new Date().getFullYear()} Maite Cascón{" "}
-            </p>
+            <p>All rights reserved © {new Date().getFullYear()} Maite Cascón</p>
           </footer>
         </main>
       </div>
