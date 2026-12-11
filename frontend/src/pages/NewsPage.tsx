@@ -5,7 +5,7 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "./NewsPage.css";
 
 export default function NewsPage() {
-  useDocumentTitle("About");
+  useDocumentTitle("News");
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);

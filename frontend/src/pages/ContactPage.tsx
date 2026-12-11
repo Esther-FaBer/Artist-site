@@ -21,7 +21,7 @@ const EMPTY_FORM: ContactFormData = {
 };
 
 export default function ContactPage() {
-  useDocumentTitle("About");
+  useDocumentTitle("Contact");
   const [form, setForm] = useState<ContactFormData>(EMPTY_FORM);
   const [status, setStatus] = useState<FormStatus>("idle");
 

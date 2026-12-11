@@ -6,7 +6,8 @@ import AboutPage from "./pages/AboutPage";
 import NewsPage from "./pages/NewsPage";
 import PostPage from "./pages/PostPage";
 import ContactPage from "./pages/ContactPage";
-import EtchingsPage from "./pages/EtchingsPage";
+import { SERIES } from "./data/series";
+import SeriesPage from "./pages/SeriesPage";
 
 export default function App() {
   return (
@@ -18,8 +19,14 @@ export default function App() {
         <main className="main-content">
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            {SERIES.map((s) => (
+              <Route
+                key={s.path}
+                path={s.path}
+                element={<SeriesPage key={s.path} series={s} />}
+              />
+            ))}
             <Route path="/about" element={<AboutPage />} />
-            <Route path="/etchings" element={<EtchingsPage />} />
             <Route path="/studies" element={<StudiesPage />} />
             <Route path="/news" element={<NewsPage />} />
             <Route path="/news/:slug" element={<PostPage />} />

@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { fetchPosts } from "../api";
 import type { Post } from "../types/index";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "./LandingPage.css";
 
 function LandingPage() {
+  useDocumentTitle("");
   const [latestPost, setLatestPost] = useState<Post | null>(null);
 
   useEffect(function loadLatestPost() {
