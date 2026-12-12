@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchArtworks } from "../api";
 import type { Artwork, PaginatedResponse } from "../types";
-import type { SeriesInfo } from "../data/series";
+import type { SeriesInfo } from "./data/series";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "./SeriesPage.css";
 
