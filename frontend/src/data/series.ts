@@ -1,14 +1,16 @@
 export interface SeriesInfo {
-  path: string;
+  slug: string;
   name: string;
 }
 
 export const SERIES: SeriesInfo[] = [
-  { path: "/heroines", name: "Heroines Tree" },
-  { path: "/superstitions", name: "Superstitions" },
-  { path: "/mynotauresses", name: "Mynotauresses" },
-  { path: "/pytis", name: "Pytis Hard Choice" },
-  { path: "/rosa", name: "Rosa Mystica" },
-  { path: "/tricksters", name: "Tricksters Tree" },
-  { path: "/shadow", name: "Shadow Tree" },
+  { slug: "heroines-tree", name: "Heroines Tree" },
+  { slug: "superstitions", name: "Superstitions" },
+  { slug: "mynotauresses", name: "Mynotauresses" },
+  { slug: "pytis-hard-choice", name: "Pytis Hard Choice" },
+  { slug: "rosa-mystica", name: "Rosa Mystica" },
+  { slug: "tricksters-tree", name: "Tricksters Tree" },
+  { slug: "shadow-tree", name: "Shadow Tree" },
 ];
+
+export const pathFor = (series: SeriesInfo) => `/${series.slug}`;

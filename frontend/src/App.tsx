@@ -22,9 +22,9 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             {SERIES.map((s) => (
               <Route
-                key={s.path}
-                path={s.path}
-                element={<SeriesPage key={s.path} series={s} />}
+                key={s.slug}
+                path={`/${s.slug}`}
+                element={<SeriesPage key={s.slug} series={s} />}
               />
             ))}
             <Route path="/about" element={<AboutPage />} />

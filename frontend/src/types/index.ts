@@ -1,8 +1,3 @@
-export interface Medium {
-  id: number;
-  name: string;
-}
-
 export interface Series {
   id: number;
   name: string;
@@ -19,24 +14,10 @@ export interface Artwork {
   image_url: string | null;
   thumbnail_url: string | null;
   dimensions: string | null;
-  description: string | null;
-  medium: Medium | null;
+  medium: string | null; // technique line, e.g. 'Etching & Aquatint. Edition of 10.'
+  description: string | null; // optional - description
+  is_set: boolean; // true = the complete set, shown large at the top
   series: Series | null;
-}
-
-export interface Exhibition {
-  id: number;
-  title: string;
-  slug: string;
-  exhibition_type: "SOLO" | "GROUP" | "FAIR" | "RESIDENCY";
-  venue: string | null;
-  city: string | null;
-  country: string | null;
-  venue_website: string | null;
-  description: string | null;
-  image_url: string | null;
-  start_date: string | null;
-  end_date: string | null;
 }
 
 export interface Tag {

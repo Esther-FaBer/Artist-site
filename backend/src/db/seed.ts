@@ -158,14 +158,14 @@ async function seed() {
     INSERT INTO posts
       (title, slug, body, excerpt, type, status, published_at)
     VALUES
-      ('On the print',
-       'on-the-print',
-       'TODO: Add post body.',
+      ('Museum show',
+       'museum-show',
+       'TODO: Add post body and description',
        'A reflection on etching as a medium.',
        'TEXT', 'PUBLISHED', '2024-03-15'),
       ('New works in progress',
        'new-works-in-progress',
-       'TODO: Add post body.',
+       'TODO: Add post body and description',
        'A look at what is currently in the studio.',
        'NEWS', 'PUBLISHED', '2024-06-01')
     RETURNING id

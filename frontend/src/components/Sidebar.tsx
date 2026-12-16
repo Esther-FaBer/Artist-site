@@ -1,17 +1,7 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { SERIES } from "../data/series";
 import "./Sidebar.css";
-
-const SERIES_LINKS = [
-  { to: "/heroines", label: "HEROINES TREE" },
-  { to: "/superstitions", label: "SUPERSTITIONS" },
-  { to: "/mynotauresses", label: "MYNOTAURESSES" },
-  { to: "/pytis", label: "PYTIS HARD CHOICE" },
-  { to: "/rosa", label: "ROSA MYSTICA" },
-  { to: "/tricksters", label: "TRICKSTERS TREE" },
-  { to: "/shadow", label: "SHADOW TREE" },
-  { to: "/studies", label: "STUDIES" },
-];
 
 const PAGE_LINKS = [
   { to: "/about", label: "About" },
@@ -50,18 +40,29 @@ export default function Sidebar() {
 
       <nav className="sidebar__nav" aria-label="Main navigation">
         {/* Series */}
-        {SERIES_LINKS.map(({ to, label }) => (
+        {SERIES.map(({ slug, name }) => (
           <NavLink
-            key={to}
-            to={to}
+            key={slug}
+            to={`/${slug}`}
             className={({ isActive }) =>
               `sidebar__link sidebar__link--series${isActive ? " sidebar__link--active" : ""}`
             }
             onClick={closeMenu}
           >
-            {label}
+            {name}
           </NavLink>
         ))}
+
+        {/* Studies — not a series, so it is not in series.ts.*/}
+        <NavLink
+          to="/studies"
+          className={({ isActive }) =>
+            `sidebar__link sidebar__link--series${isActive ? " sidebar__link--active" : ""}`
+          }
+          onClick={closeMenu}
+        >
+          Studies
+        </NavLink>
 
         {/* Spacer */}
         <div className="sidebar__nav-divider" />
@@ -81,7 +82,7 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Sidebar footer — copyright + social media */}
+      {/* Sidebar footer — social media */}
       <footer className="sidebar__footer">
         <div className="sidebar__social">
           <a

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchArtworks } from "../api";
 import type { Artwork, PaginatedResponse } from "../types";
-import type { SeriesInfo } from "./data/series";
+import type { SeriesInfo } from "../data/series";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "./SeriesPage.css";
 
@@ -17,16 +17,34 @@ export default function SeriesPage({ series }: Props) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetchArtworks({ seriesSlug: "etchings", limit: 100 })
-      .then((data: PaginatedResponse<Artwork>) =>
-        setArtworks(data.data.filter((a) => a.group_name === series.name)),
-      )
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
-  }, [series.name]);
+    let cancelled = false;
 
-  const cover = artworks.find((a) => a.slug.endsWith("-0"));
-  const prints = artworks.filter((a) => a !== cover);
+    setLoading(true);
+    setError(false);
+
+    fetchArtworks({ seriesSlug: series.slug, limit: 100 })
+      .then((data: PaginatedResponse<Artwork>) => {
+        if (!cancelled) setArtworks(data.data);
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    // Stops a slow response for the previous series overwriting this one
+    return () => {
+      cancelled = true;
+    };
+  }, [series.slug]);
+
+  // The complete set at the top; the rest form the grid.
+  const set = artworks.find((a) => a.is_set);
+  const prints = artworks.filter((a) => !a.is_set);
+
+  const details = (a: Artwork) =>
+    [a.year, a.dimensions].filter(Boolean).join(" · ");
 
   return (
     <div className="series-page">
@@ -35,15 +53,47 @@ export default function SeriesPage({ series }: Props) {
 
         {loading && <p className="state-loading">Loading</p>}
         {error && <p className="state-error">Could not load works.</p>}
-        {!loading && !error && prints.length === 0 && (
+        {!loading && !error && artworks.length === 0 && (
           <p className="state-empty">Works for this series are coming soon.</p>
         )}
 
-        {cover?.description && (
-          <p className="series-page__intro">{cover.description}</p>
+        {/* The complete set, as one piece */}
+        {set && (
+          <figure className="series-set">
+            <div className="series-set__image-wrap">
+              {set.image_url ? (
+                <img
+                  src={set.image_url}
+                  alt={set.title}
+                  className="series-set__img"
+                  onContextMenu={(e) => e.preventDefault()}
+                  draggable={false}
+                />
+              ) : (
+                <div
+                  className="series-skeleton series-set__skeleton"
+                  role="img"
+                  aria-label={`${set.title} (image coming soon)`}
+                />
+              )}
+            </div>
+            <figcaption className="series-set__caption">
+              <span className="series-set__name">{set.title}</span>
+              {details(set) && (
+                <span className="series-set__meta">{details(set)}</span>
+              )}
+              {set.medium && (
+                <span className="series-set__medium">{set.medium}</span>
+              )}
+              {set.description && (
+                <p className="series-set__description">{set.description}</p>
+              )}
+            </figcaption>
+          </figure>
         )}
 
-        <div className="series-page__grid">
+        {/* The individual prints */}
+        <div className="series-grid">
           {prints.map((artwork) => (
             <figure key={artwork.id} className="series-thumb">
               <div className="series-thumb__image-wrap">
@@ -58,19 +108,25 @@ export default function SeriesPage({ series }: Props) {
                   />
                 ) : (
                   <div
-                    className="series-thumb__skeleton"
+                    className="series-skeleton series-thumb__skeleton"
                     role="img"
                     aria-label={`${artwork.title} (image coming soon)`}
                   />
                 )}
               </div>
               <figcaption className="series-thumb__caption">
-                <span className="series-thumb__title">{artwork.title}</span>
-                <span className="series-thumb__meta">
-                  {[artwork.year, artwork.dimensions]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
+                <span className="series-thumb__name">{artwork.title}</span>
+                {details(artwork) && (
+                  <span className="series-thumb__meta">{details(artwork)}</span>
+                )}
+                {artwork.medium && (
+                  <span className="series-thumb__medium">{artwork.medium}</span>
+                )}
+                {artwork.description && (
+                  <p className="series-thumb__description">
+                    {artwork.description}
+                  </p>
+                )}
               </figcaption>
             </figure>
           ))}
