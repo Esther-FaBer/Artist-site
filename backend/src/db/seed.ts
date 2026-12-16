@@ -1,4 +1,5 @@
 import { query } from "../lib/db";
+import { ARTWORKS, SERIES_SEED, thumbnailFor } from "./artworks.data";
 
 async function seed() {
   console.log("Seeding database...");
@@ -6,371 +7,69 @@ async function seed() {
   // Clear existing data
   await query(`
     TRUNCATE TABLE
-      enquiries,
       post_tags,
       posts,
       tags,
       bio,
       artworks,
-      exhibitions,
-      series,
-      media
+      series
     RESTART IDENTITY CASCADE
   `);
 
-  // Media
-  const mediaResult = await query(`
-  INSERT INTO media (name) VALUES
-    ('Etching'),
-    ('Drawing')
-  RETURNING id, name
-`);
-
-  const etching = mediaResult.rows[0];
-  const drawing = mediaResult.rows[1];
-
   // Series
-  const seriesResult = await query(`
-    INSERT INTO series (name, slug, description) VALUES
-      ('Etchings', 'etchings', 'Finished works.'),
-      ('Studies',  'studies',  'Process work and studies.')
-    RETURNING id, slug
-  `);
+  const seriesParams: unknown[] = [];
+  const seriesRows = SERIES_SEED.map((s, i) => {
+    seriesParams.push(s.name, s.slug);
+    return `($${i * 2 + 1}, $${i * 2 + 2})`;
+  });
 
-  const etchings = seriesResult.rows[0];
-  const studies = seriesResult.rows[1];
-
-  // Artworks
-  await query(
-    `INSERT INTO artworks
-      (title, slug, year, image_url, thumbnail_url, dimensions, description, medium_id, series_id)
-      VALUES
-      ('Heroines Tree', 'heroines-tree-0', 2026,
-      '50 x 40 cm',
-      'Etching and drypoint on Canson Edition paper. Edition of 20. Available as individual prints or whole series in a set. Signed in pencil recto, titled and dated in pencil verso.',
-      NULL,
-      $1, $2, 'Heroines Tree'),
-
-      ('Rosemary Branches', 'rosemary-branches', 2023,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506644/Rosemary_Branches_Maite_Cascon.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506644/Rosemary_Branches_Maite_Cascon.jpg',
-      'Image size: 74.5 x 53.5 cm',
-      'Etching & Aquatint. No bleed. Edition of 10.',
-      NULL,
-      $1, $2, 'Superstitions'),
-      ('Coleus Insomnia', 'coleus-insomnia', 2023,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506626/Coleus_Insomnia_Maite_Cascon.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506626/Coleus_Insomnia_Maite_Cascon.jpg',
-      'Image size: 74.5 x 53.5 cm',
-      'Etching & Aquatint. No bleed. Edition of 10.',
-      NULL,
-      $1, $2, 'Superstitions'),
-      ('Sunken Shamrock', 'sunken-shamrock', 2024,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506640/Maite_Cascon_Sunken_Shamrock_Etching_Aquatint_74.5_x_53.5_cm.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506640/Maite_Cascon_Sunken_Shamrock_Etching_Aquatint_74.5_x_53.5_cm.jpg',
-      'Image size: 74.5 x 53.5 cm',
-      'Etching & Aquatint. No bleed. Edition of 10.',
-      NULL<,
-      $1, $2, 'Superstitions'),
-
-
-      ('A Way of Flying', 'a-way-of-flying', 2024,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1797108687/A_way_of_Flying..jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1797108687/A_way_of_Flying..jpg',
-      '39 x 29 cm',
-      'Etching with aquatint on paper. Edition of 20. Signed in pencil.',
-      NULL,
-      $1, $2, 'Mynotauresses'),
-      ('She Found Them', 'she-found-them', 2024,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1797108677/She_found_Them.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1797108677/She_found_Them.jpg',
-      '39 x 29 cm',
-      'Etching with aquatint on paper. Edition of 20. Signed in pencil.',
-      NULL,
-      $1, $2, 'Mynotauresses'),
-      ('Sleeping Under the Evergreen Oak', 'sleeping-under-the-evergreen-oak', 2024,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1797108718/Sleeping_Under_the_Evergreen_Oak.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1797108718/Sleeping_Under_the_Evergreen_Oak.jpg',
-      '39 x 29 cm',
-      'Etching with aquatint on paper. Edition of 20. Signed in pencil.',
-      NULL,
-      $1, $2, 'Mynotauresses'),
-      ('Strange Devotion (Devoción Extraña)', 'strange-devotion-devoción-extraña)', 2024,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1797108697/Strange_Devotion.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1797108697/Strange_Devotion.jpg',
-      '39 x 29 cm',
-      'Etching with aquatint on paper. Edition of 20. Signed in pencil.',
-      NULL,
-      $1, $2),
-      ('The Shielders', 'the-shielders', 2024,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1797108707/The_Shielders__Maite_Cascon_copia.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1797108707/The_Shielders__Maite_Cascon_copia.jpg',
-      '39 x 29 cm',
-      'Etching with aquatint on paper. Edition of 20. Signed in pencil.',
-      NULL,
-      $1, $2, 'Mynotauresses'),
-
-
-       ('Rosa Mystica', 'rosa-mystica-0', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506585/Rosa_Mystica_I__Maite_Cascon.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506585/Rosa_Mystica_I__Maite_Cascon.jpg',
-      '50 x 40 cm',
-      'Etching and drypoint on Canson Edition paper. Edition of 20. Available as individual prints or whole series in a set. Signed in pencil recto, titled and dated in pencil verso.',
-      NULL,
-      $1, $2, 'Rosa Mystica'),
-      ('Rosa Mystica I', 'rosa-mystica-1', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506585/Rosa_Mystica_I__Maite_Cascon.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506585/Rosa_Mystica_I__Maite_Cascon.jpg',
-      '50 x 40 cm',
-      'Etching and drypoint on Canson Edition paper. Edition of 20. Titled and dated in pencil verso. Trial proof in purple ink from the second state (with aquatint)',
-      NULL,
-      $1, $2, 'Rosa Mystica'),
-      ('Rosa Mystica II', 'rosa-mystica-2', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506579/Rosa_Mystica_II__Maite_Cascon.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506579/Rosa_Mystica_II__Maite_Cascon.jpg',
-      '50 x 40 cm',
-      'Etching, drypoint and aquatint on paper. Signed in pencil recto. Titled and dated in pencil verso. Trial proof in purple ink from the second state (with aquatint)',
-      NULL,
-      $1, $2, 'Rosa Mystica'), 
-      ('Rosa Mystica III', 'rosa-mystica-3', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506590/Rosa_Mystica_III_Maite_Cascon.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506590/Rosa_Mystica_III_Maite_Cascon.jpg',
-      '50 x 40 cm',
-      'Etching, drypoint and aquatint on paper. Signed in pencil recto. Titled and dated in pencil verso. Trial proof in purple ink from the second state (with aquatint)',
-      NULL,
-      $1, $2, 'Rosa Mystica'), 
-      ('Rosa Mystica IV', 'rosa-mystica-4', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506590/Rosa_Mystica_IV__Maite_Cascon.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506590/Rosa_Mystica_IV__Maite_Cascon.jpg',
-      '50 x 40 cm',
-      'Etching, drypoint and aquatint on paper. Signed in pencil recto. Titled and dated in pencil verso. Trial proof in purple ink from the second state (with aquatint)',
-      NULL,
-      $1, $2, 'Rosa Mystica'), 
-
-      ('Tricksters Tree', 'tricksters-tree-0', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796772828/Trickster_Tree_0.png',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796772828/Trickster_Tree_0.png',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 1', 'tricksters-tree-i', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506696/Tricksters_Tree_I__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506696/Tricksters_Tree_I__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 2', 'tricksters-tree-ii', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506711/Tricksters_Tree_II__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506711/Tricksters_Tree_II__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL, $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 3', 'tricksters-tree-iii', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506692/Tricksters_Tree_III__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506692/Tricksters_Tree_III__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 4', 'tricksters-tree-iv', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506701/Tricksters_Tree_IV__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506701/Tricksters_Tree_IV__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-
-      ('Tricksters Tree 5', 'tricksters-tree-v', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506706/Tricksters_Tree_V__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506706/Tricksters_Tree_V__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 6', 'tricksters-tree-vi', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506711/Tricksters_Tree_VI__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506711/Tricksters_Tree_VI__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 7', 'tricksters-tree-vii', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506722/Tricksters_Tree_VII__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506722/Tricksters_Tree_VII__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL, $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 8', 'tricksters-tree-viii', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506719/Tricksters_Tree_VIII__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506719/Tricksters_Tree_VIII__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-
-      ('Tricksters Tree 9', 'tricksters-tree-ix', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506696/Tricksters_Tree_IX__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506696/Tricksters_Tree_IX__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 10', 'tricksters-tree-x', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506720/Tricksters_Tree_X__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506720/Tricksters_Tree_X__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 11', 'tricksters-tree-xi', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506729/Tricksters_Tree_XI__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506729/Tricksters_Tree_XI__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-      ('Tricksters Tree 12', 'tricksters-tree-xii', 2021,
-      'https://res.cloudinary.com/h2hospdg/image/upload/v1796506728/Tricksters_Tree_XII__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'https://res.cloudinary.com/h2hospdg/image/upload/w_600,c_limit/v1796506728/Tricksters_Tree_XII__Maite_Cascon__Etching_Aquatint_Drypoint.jpg',
-      'Image size: 49 x 46 cm',
-      'Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.',
-      NULL,
-      $1, $2, 'Tricksters Tree'),
-
-
-      ('Shadow Tree', 'shadow-tree-0', 2017,
-       NULL,
-       NULL,
-      'Image size: 150 x 200 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree I', 'shadow-tree-i', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree II', 'shadow-tree-ii', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree III', 'shadow-tree-iii', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree IV', 'shadow-tree-iv', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree V', 'shadow-tree-v', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree VI', 'shadow-tree-vi', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree VII', 'shadow-tree-vii', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree VIII', 'shadow-tree-viii', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree IX', 'shadow-tree-ix', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree X', 'shadow-tree-x', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree XI', 'shadow-tree-xi', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree XII', 'shadow-tree-xii', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree XIII', 'shadow-tree-xiii', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree XIV', 'shadow-tree-xiv', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2),
-      ('Shadow Tree XV', 'shadow-tree-xv', 2017,
-       NULL,
-       NULL,
-      'Image size: 50 x 40 cm',
-      'description optional',
-      'Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.',
-      $1, $2)
-
-      `,
-    [etching.id, etchings.id],
+  const seriesResult = await query(
+    `INSERT INTO series (name, slug) VALUES ${seriesRows.join(", ")}
+     RETURNING id, slug`,
+    seriesParams,
   );
 
-  // Exhibitions
-  await query(`
-    INSERT INTO exhibitions
-      (title, slug, exhibition_type, venue, city, country, description, start_date, end_date)
-    VALUES
-      ('Recent Works', 'recent-works-2024', 'SOLO',
-       'Gallery Name', 'London', 'UK',
-       'A selection of new etchings.',
-       '2024-09-12', '2024-10-26'),
-      ('Summer Exhibition', 'summer-exhibition-2023', 'GROUP',
-       'Royal Academy of Arts', 'London', 'UK',
-       NULL,
-       '2023-06-13', '2023-08-20')
-  `);
+  const seriesIdBySlug = new Map<string, number>(
+    seriesResult.rows.map((r: { id: number; slug: string }) => [r.slug, r.id]),
+  );
+
+  // Artworks
+  const COLS = 10;
+  const params: unknown[] = [];
+  const rows = ARTWORKS.map((a, i) => {
+    let seriesId: number | null = null;
+    if (a.series !== null) {
+      const id = seriesIdBySlug.get(a.series);
+      if (id === undefined) {
+        throw new Error(`Unknown series "${a.series}" on "${a.title}"`);
+      }
+      seriesId = id;
+    }
+
+    params.push(
+      a.title,
+      a.slug,
+      a.year,
+      a.imageUrl,
+      thumbnailFor(a.imageUrl),
+      a.dimensions,
+      a.medium,
+      a.description,
+      seriesId,
+      a.isSet ?? false,
+    );
+
+    const p = (n: number) => `$${i * COLS + n}`;
+    return `(${Array.from({ length: COLS }, (_, n) => p(n + 1)).join(", ")})`;
+  });
+
+  await query(
+    `INSERT INTO artworks
+      (title, slug, year, image_url, thumbnail_url, dimensions,
+       medium, description, series_id, is_set)
+     VALUES ${rows.join(",\n")}`,
+    params,
+  );
 
   // Bio
   await query(`

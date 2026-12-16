@@ -1,18 +1,10 @@
-
--- Media -medium
-CREATE TABLE IF NOT EXISTS media (
-  id    SERIAL PRIMARY KEY,
-  name  VARCHAR(100) NOT NULL UNIQUE
-);
-
--- Series (etchings, studies, etc.)
+-- Series (Rosa Mystica, Tricksters Tree, ...)
 CREATE TABLE IF NOT EXISTS series (
   id          SERIAL PRIMARY KEY,
   name        VARCHAR(200) NOT NULL,
   slug        VARCHAR(200) NOT NULL UNIQUE,
   description TEXT,
-  cover_image TEXT,
-  created_at  TIMESTAMP DEFAULT NOW()
+  cover_image TEXT
 );
 
 -- Artworks
@@ -24,32 +16,13 @@ CREATE TABLE IF NOT EXISTS artworks (
   image_url     TEXT,
   thumbnail_url TEXT,
   dimensions    TEXT,
-  technique     TEXT,
-  description   TEXT,
-  group_name    TEXT,
-  medium_id     INTEGER REFERENCES media(id) ON DELETE SET NULL,
+  medium        TEXT,   -- e.g. 'Etching & Aquatint. No bleed. Edition of 10.'
+  description   TEXT,   -- optional longer text; NULL when empty
   series_id     INTEGER REFERENCES series(id) ON DELETE SET NULL,
-  created_at    TIMESTAMP DEFAULT NOW(),
-  updated_at    TIMESTAMP DEFAULT NOW()
+  is_set        BOOLEAN NOT NULL DEFAULT FALSE
 );
 
--- Exhibitions
-CREATE TABLE IF NOT EXISTS exhibitions (
-  id               SERIAL PRIMARY KEY,
-  title            VARCHAR(200) NOT NULL,
-  slug             VARCHAR(200) NOT NULL UNIQUE,
-  exhibition_type  VARCHAR(20) NOT NULL DEFAULT 'SOLO'
-                   CHECK (exhibition_type IN ('SOLO','GROUP','FAIR','RESIDENCY')),
-  venue            VARCHAR(200),
-  city             VARCHAR(100),
-  country          VARCHAR(100),
-  venue_website    TEXT,
-  description      TEXT,
-  image_url        TEXT,
-  start_date       DATE,
-  end_date         DATE,
-  created_at       TIMESTAMP DEFAULT NOW()
-);
+CREATE INDEX IF NOT EXISTS idx_artworks_series_id ON artworks(series_id);
 
 -- Tags
 CREATE TABLE IF NOT EXISTS tags (
@@ -58,7 +31,7 @@ CREATE TABLE IF NOT EXISTS tags (
   slug  VARCHAR(50) NOT NULL UNIQUE
 );
 
--- Posts (news, press, texts)
+-- Posts (News page)
 CREATE TABLE IF NOT EXISTS posts (
   id           SERIAL PRIMARY KEY,
   title        VARCHAR(200) NOT NULL,
@@ -72,19 +45,17 @@ CREATE TABLE IF NOT EXISTS posts (
                CHECK (status IN ('DRAFT','PUBLISHED')),
   author       VARCHAR(200),
   source_url   TEXT,
-  published_at TIMESTAMP,
-  created_at   TIMESTAMP DEFAULT NOW(),
-  updated_at   TIMESTAMP DEFAULT NOW()
+  published_at TIMESTAMP
 );
 
--- Post ↔ Tag join table
+-- Post <-> Tag join table
 CREATE TABLE IF NOT EXISTS post_tags (
   post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
   tag_id  INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
   PRIMARY KEY (post_id, tag_id)
 );
 
--- Bio and CV sections
+-- Bio and CV sections (About page)
 CREATE TABLE IF NOT EXISTS bio (
   id            SERIAL PRIMARY KEY,
   section_type  TEXT NOT NULL CHECK (section_type IN ('BIO', 'CV')),
@@ -93,7 +64,7 @@ CREATE TABLE IF NOT EXISTS bio (
   display_order INTEGER NOT NULL DEFAULT 0
 );
 
--- Enquiries (contact form submissions)
+-- Enquiries (Contact form submissions)
 CREATE TABLE IF NOT EXISTS enquiries (
   id            SERIAL PRIMARY KEY,
   name          VARCHAR(200) NOT NULL,
