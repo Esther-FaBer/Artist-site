@@ -55,11 +55,11 @@ const tricksters = (
   series: "tricksters-tree",
 });
 
-const shadow = (roman: string, title: string): ArtworkSeed => ({
-  title: `Shadow Tree ${n}`,
+const shadow = (roman: string, file: string | null): ArtworkSeed => ({
+  title: `Shadow Tree ${roman.toUpperCase()}`,
   slug: `shadow-tree-${roman}`,
   year: 2017,
-  imageUrl: `${CLOUD}/${version}/${tt(roman)}`, // TODO: add Cloudinary URLs
+  imageUrl: file ? `${CLOUD}/${file}` : null,
   dimensions: "Image size: 50 x 40 cm",
   medium: SHADOW_MEDIUM,
   description: null,
@@ -109,7 +109,7 @@ export const ARTWORKS: ArtworkSeed[] = [
     dimensions: "Image size: 74.5 x 53.5 cm",
     medium: SUPERSTITIONS_MEDIUM,
     description: null,
-    series: "mynotauresses",
+    series: "superstitions",
   },
 
   // ── Mynotauresses ─────────────────────────────────────────────
@@ -164,6 +164,19 @@ export const ARTWORKS: ArtworkSeed[] = [
     series: "mynotauresses",
   },
 
+  // Mynotauresses?
+  {
+    title: "Requiem Party",
+    slug: "requiem-party",
+    year: 2023,
+    imageUrl: null,
+    dimensions: "Paper size: 53.5 x 40 cm",
+    medium:
+      "Etching with aquatint on paper. Signed and titled in pencil. Numbered from the edition of 20.",
+    description: null,
+    series: "superstitions",
+  },
+
   // ── Pytis Hard Choice ─────────────────────────────────────────
   // coming soon!
 
@@ -172,7 +185,7 @@ export const ARTWORKS: ArtworkSeed[] = [
     title: "Rosa Mystica (Set of 4)",
     slug: "rosa-mystica-0",
     year: 2021,
-    imageUrl: `${CLOUD}/v1796506585/Rosa_Mystica_I__Maite_Cascon.jpg`,
+    imageUrl: `${CLOUD}/v1796506585/Rosa_Mystica_I__Maite_Cascon.jpg`, // TODO: image of all 4 together ?
     dimensions: null,
     medium: ROSA_MEDIUM,
     description: SET_NOTE,
@@ -230,7 +243,7 @@ export const ARTWORKS: ArtworkSeed[] = [
     slug: "tricksters-tree-0",
     year: 2021,
     imageUrl: `${CLOUD}/v1796772828/Trickster_Tree_0.png`,
-    dimensions: null,
+    dimensions: null, // TODO: total dimensions of the complete tree
     medium: TRICKSTERS_MEDIUM,
     description: SET_NOTE,
     series: "tricksters-tree",
@@ -249,46 +262,33 @@ export const ARTWORKS: ArtworkSeed[] = [
   tricksters("xi", 11, "v1796506729"),
   tricksters("xii", 12, "v1796506728"),
 
-  // another series?
-  {
-    title: "Requiem Party",
-    slug: "requiem-party",
-    year: 2023,
-    imageUrl: null,
-    dimensions: "Paper size: 53.5 x 40 cm",
-    medium:
-      "Etching with aquatint on paper. Signed and titled in pencil. Numbered from the edition of 20.",
-    description: null,
-    series: "superstitions",
-  },
-
   // ── Shadow Tree ───────────────────────────────────────────────
   {
     title: "Shadow Tree (Complete Tree)",
     slug: "shadow-tree-0",
     year: 2017,
-    imageUrl: null,
+    imageUrl: "${CLOUD}/v1797632825/Shadow_tree_0.png",
     dimensions: "150 x 200 cm",
     medium: SHADOW_MEDIUM,
     description: SET_NOTE,
     series: "shadow-tree",
     isSet: true,
   },
-  shadow("i", "Shadow Tree I"),
-  shadow("ii", "Shadow Tree II"),
-  shadow("iii", "Shadow Tree III"),
-  shadow("iv", "Shadow Tree IV"),
-  shadow("v", "Shadow Tree V"),
-  shadow("vi", "Shadow Tree VI"),
-  shadow("vii", "Shadow Tree VII"),
-  shadow("viii", "Shadow Tree VIII"),
-  shadow("ix", "Shadow Tree IX"),
-  shadow("x", "Shadow Tree X"),
-  shadow("xi", "Shadow Tree XI"),
-  shadow("xii", "Shadow Tree XII"),
-  shadow("xiii", "Shadow Tree XIII"),
-  shadow("xiv", "Shadow Tree XIV"),
-  shadow("xv", "Shadow Tree XV"),
+  shadow("i", "v1797632809"),
+  shadow("ii", "v1797632818"),
+  shadow("iii", "v1797632811"),
+  shadow("iv", "v1797632808"),
+  shadow("v", "v1797632816"),
+  shadow("vi", "v1797632812"),
+  shadow("vii", "v1797632815"),
+  shadow("viii", "v1797632821"),
+  shadow("ix", "v1797632813"),
+  shadow("x", "v1797632820"),
+  shadow("xi", "v1797632814"),
+  shadow("xii", "v1797632819"),
+  shadow("xiii", "v1797632822"),
+  shadow("xiv", "v1797632823"),
+  shadow("xv", "v1797632810"),
 ];
 
 export function thumbnailFor(imageUrl: string | null): string | null {

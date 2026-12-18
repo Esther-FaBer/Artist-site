@@ -3,13 +3,37 @@ import { query } from "../lib/db";
 
 const router = Router();
 
+// The columns every artwork response returns.
+// is null - when an artwork has no series.
+const ARTWORK_FIELDS = `
+  a.id,
+  a.title,
+  a.slug,
+  a.year,
+  a.image_url,
+  a.thumbnail_url,
+  a.dimensions,
+  a.medium,
+  a.description,
+  a.is_set,
+  CASE WHEN s.id IS NULL THEN NULL ELSE JSON_BUILD_OBJECT(
+    'id', s.id, 'name', s.name, 'slug', s.slug,
+    'description', s.description, 'cover_image', s.cover_image
+  ) END AS series
+`;
+
 // GET /api/artworks
+// ?seriesSlug=rosa-mystica  ?search=rosa  ?page=1  ?limit=100
 router.get("/", async (req, res, next) => {
   try {
     const { page = "1", limit = "20", seriesSlug, search } = req.query;
 
-    const pageNum = parseInt(page as string, 10);
-    const limitNum = parseInt(limit as string, 10);
+    // Guard against ?page=abc or ?limit=99999
+    const pageNum = Math.max(1, parseInt(page as string, 10) || 1);
+    const limitNum = Math.min(
+      200,
+      Math.max(1, parseInt(limit as string, 10) || 20),
+    );
     const offset = (pageNum - 1) * limitNum;
 
     const conditions: string[] = [];
@@ -42,26 +66,14 @@ router.get("/", async (req, res, next) => {
     params.push(limitNum);
     params.push(offset);
 
+    // ORDER BY a.id = the order the works appear in artworks.data.ts,
+    // which puts the complete set first and then the prints in sequence.
     const result = await query(
-      `SELECT
-         a.id,
-         a.title,
-         a.slug,
-         a.year,
-         a.image_url,
-         a.thumbnail_url,
-         a.dimensions,
-         a.description,
-         JSON_BUILD_OBJECT('id', m.id, 'name', m.name) AS medium,
-         JSON_BUILD_OBJECT(
-           'id', s.id, 'name', s.name, 'slug', s.slug,
-           'description', s.description, 'cover_image', s.cover_image
-         ) AS series
+      `SELECT ${ARTWORK_FIELDS}
        FROM artworks a
-       LEFT JOIN media m  ON m.id = a.medium_id
        LEFT JOIN series s ON s.id = a.series_id
        ${whereClause}
-       ORDER BY a.year DESC, a.created_at DESC
+       ORDER BY a.id
        LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params,
     );
@@ -81,6 +93,7 @@ router.get("/", async (req, res, next) => {
 });
 
 // GET /api/artworks/series
+// Must stay above /:slug, or "series" is read as an artwork slug.
 router.get("/series", async (_req, res, next) => {
   try {
     const result = await query(
@@ -94,18 +107,8 @@ router.get("/series", async (_req, res, next) => {
        FROM series s
        LEFT JOIN artworks a ON a.series_id = s.id
        GROUP BY s.id
-       ORDER BY s.name ASC`,
+       ORDER BY s.id`,
     );
-    res.json(result.rows);
-  } catch (err) {
-    next(err);
-  }
-});
-
-// GET /api/artworks/media
-router.get("/media", async (_req, res, next) => {
-  try {
-    const result = await query(`SELECT * FROM media ORDER BY name ASC`);
     res.json(result.rows);
   } catch (err) {
     next(err);
@@ -116,34 +119,19 @@ router.get("/media", async (_req, res, next) => {
 router.get("/:slug", async (req, res, next) => {
   try {
     const result = await query(
-      `SELECT
-         a.id,
-         a.title,
-         a.slug,
-         a.year,
-         a.image_url,
-         a.thumbnail_url,
-         a.dimensions,
-         a.description,
-         JSON_BUILD_OBJECT('id', m.id, 'name', m.name) AS medium,
-         JSON_BUILD_OBJECT(
-           'id', s.id, 'name', s.name, 'slug', s.slug,
-           'description', s.description, 'cover_image', s.cover_image
-         ) AS series
+      `SELECT ${ARTWORK_FIELDS}
        FROM artworks a
-       LEFT JOIN media m  ON m.id = a.medium_id
        LEFT JOIN series s ON s.id = a.series_id
-       WHERE a.slug = $1
-       GROUP BY a.id, m.id, s.id`,
+       WHERE a.slug = $1`,
       [req.params.slug],
     );
 
-    const work = result.rows[0];
-    if (!work) {
+    const artwork = result.rows[0];
+    if (!artwork) {
       res.status(404).json({ error: "Not found" });
       return;
     }
-    res.json(work);
+    res.json(artwork);
   } catch (err) {
     next(err);
   }

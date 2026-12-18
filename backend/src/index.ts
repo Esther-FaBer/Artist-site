@@ -4,7 +4,6 @@ import cors from "cors";
 import bioRouter from "./routes/bio";
 
 import artworksRouter from "./routes/artworks";
-import exhibitionsRouter from "./routes/exhibitions";
 import postsRouter from "./routes/posts";
 import contactRouter from "./routes/contact";
 import { errorHandler } from "./middleware/errorHandler";
@@ -27,7 +26,6 @@ app.use(
 // Routes
 
 app.use("/api/artworks", artworksRouter);
-app.use("/api/exhibitions", exhibitionsRouter);
 app.use("/api/posts", postsRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/bio", bioRouter);
