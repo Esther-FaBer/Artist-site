@@ -25,14 +25,16 @@ export interface ArtworkSeed {
 const CLOUD = "https://res.cloudinary.com/h2hospdg/image/upload";
 
 const TRICKSTERS_MEDIUM =
-  "Etching, Aquatint & Drypoint on Canson Edition paper. No bleed. Edition of 20.";
+  "Etching, Aquatint & Drypoint on Canson Edition paper 250 gsm. No bleed. Edition of 20.";
 const SHADOW_MEDIUM =
-  "Etching, Aquatint & Drypoint on Somerset paper. No bleed. Edition of 20.";
+  "Etching, Aquatint & Drypoint on Somerset paper 300 gsm. No bleed. Edition of 20.";
 const ROSA_MEDIUM =
   "Etching and drypoint on Canson Edition paper. Edition of 20. Signed in pencil recto, titled and dated in pencil verso.";
 const FLAT_MEDIUM =
   "Etching with aquatint on paper. Edition of 20. Signed in pencil.";
-const LARGE_MEDIUM = "Etching & Aquatint. No bleed. Edition of 10.";
+const SUPERSTITIONS_MEDIUM = "Etching & Aquatint. No bleed. Edition of 10.";
+const HEROINES_MEDIUM =
+  "Etching, aquatint and drypoint on Arches BFK Rives paper";
 const SET_NOTE = "Available as individual prints or the whole series as a set.";
 
 const tt = (roman: string) =>
@@ -46,7 +48,7 @@ const tricksters = (
   title: `Tricksters Tree ${n}`,
   slug: `tricksters-tree-${roman}`,
   year: 2021,
-  imageUrl: `${CLOUD}/${version}/${tt(roman)}`,
+  imageUrl: `${CLOUD}/${version}/${tt(roman)}`, // check this line
   dimensions: "Image size: 49 x 46 cm",
   medium: TRICKSTERS_MEDIUM,
   description: null,
@@ -54,10 +56,10 @@ const tricksters = (
 });
 
 const shadow = (roman: string, title: string): ArtworkSeed => ({
-  title,
+  title: `Shadow Tree ${n}`,
   slug: `shadow-tree-${roman}`,
   year: 2017,
-  imageUrl: null,
+  imageUrl: `${CLOUD}/${version}/${tt(roman)}`, // TODO: add Cloudinary URLs
   dimensions: "Image size: 50 x 40 cm",
   medium: SHADOW_MEDIUM,
   description: null,
@@ -71,8 +73,8 @@ export const ARTWORKS: ArtworkSeed[] = [
     slug: "heroines-tree-0",
     year: 2026,
     imageUrl: null,
-    dimensions: null,
-    medium: ROSA_MEDIUM,
+    dimensions: "Image size: 181 x 202 cm ", // check with M
+    medium: HEROINES_MEDIUM,
     description: SET_NOTE,
     series: "heroines-tree",
     isSet: true,
@@ -85,7 +87,7 @@ export const ARTWORKS: ArtworkSeed[] = [
     year: 2023,
     imageUrl: `${CLOUD}/v1796506644/Rosemary_Branches_Maite_Cascon.jpg`,
     dimensions: "Image size: 74.5 x 53.5 cm",
-    medium: LARGE_MEDIUM,
+    medium: SUPERSTITIONS_MEDIUM,
     description: null,
     series: "superstitions",
   },
@@ -95,20 +97,19 @@ export const ARTWORKS: ArtworkSeed[] = [
     year: 2024,
     imageUrl: `${CLOUD}/v1796506640/Maite_Cascon_Sunken_Shamrock_Etching_Aquatint_74.5_x_53.5_cm.jpg`,
     dimensions: "Image size: 74.5 x 53.5 cm",
-    medium: LARGE_MEDIUM,
+    medium: SUPERSTITIONS_MEDIUM,
     description: null,
     series: "superstitions",
   },
   {
-    title: "Requiem Party",
-    slug: "requiem-party",
+    title: "Coleus Insomnia",
+    slug: "coleus-insomnia",
     year: 2023,
-    imageUrl: null,
-    dimensions: "Paper size: 53.5 x 40 cm",
-    medium:
-      "Etching with aquatint on paper. Signed and titled in pencil. Numbered from the edition of 20.",
+    imageUrl: `${CLOUD}/v1796506626/Coleus_Insomnia_Maite_Cascon.jpg`,
+    dimensions: "Image size: 74.5 x 53.5 cm",
+    medium: SUPERSTITIONS_MEDIUM,
     description: null,
-    series: "superstitions",
+    series: "mynotauresses",
   },
 
   // ── Mynotauresses ─────────────────────────────────────────────
@@ -116,7 +117,7 @@ export const ARTWORKS: ArtworkSeed[] = [
     title: "A Way of Flying",
     slug: "a-way-of-flying",
     year: 2024,
-    imageUrl: `${CLOUD}/v1797108687/A_way_of_Flying.jpg`,
+    imageUrl: `${CLOUD}/v1797631225/A_way_of_Flying.jpg`,
     dimensions: "39 x 29 cm",
     medium: FLAT_MEDIUM,
     description: null,
@@ -143,7 +144,7 @@ export const ARTWORKS: ArtworkSeed[] = [
     series: "mynotauresses",
   },
   {
-    title: "Strange Devotion (Devoción Extraña)",
+    title: "Strange Devotion (Devoción Extraña)", // TODO: check with Maite if this is part of this series
     slug: "strange-devotion",
     year: 2024,
     imageUrl: `${CLOUD}/v1797108697/Strange_Devotion.jpg`,
@@ -159,16 +160,6 @@ export const ARTWORKS: ArtworkSeed[] = [
     imageUrl: `${CLOUD}/v1797108707/The_Shielders__Maite_Cascon_copia.jpg`,
     dimensions: "39 x 29 cm",
     medium: FLAT_MEDIUM,
-    description: null,
-    series: "mynotauresses",
-  },
-  {
-    title: "Coleus Insomnia",
-    slug: "coleus-insomnia",
-    year: 2023,
-    imageUrl: `${CLOUD}/v1796506626/Coleus_Insomnia_Maite_Cascon.jpg`,
-    dimensions: "Image size: 74.5 x 53.5 cm",
-    medium: LARGE_MEDIUM,
     description: null,
     series: "mynotauresses",
   },
@@ -257,6 +248,19 @@ export const ARTWORKS: ArtworkSeed[] = [
   tricksters("x", 10, "v1796506720"),
   tricksters("xi", 11, "v1796506729"),
   tricksters("xii", 12, "v1796506728"),
+
+  // another series?
+  {
+    title: "Requiem Party",
+    slug: "requiem-party",
+    year: 2023,
+    imageUrl: null,
+    dimensions: "Paper size: 53.5 x 40 cm",
+    medium:
+      "Etching with aquatint on paper. Signed and titled in pencil. Numbered from the edition of 20.",
+    description: null,
+    series: "superstitions",
+  },
 
   // ── Shadow Tree ───────────────────────────────────────────────
   {
